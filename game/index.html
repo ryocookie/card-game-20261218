@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yokai Lantern Duel — a moonlit card battle</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ======================= TITLE SCREEN ======================= -->
+  <section id="screen-title" class="screen">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="hang-lantern l1"></span><span class="hang-lantern l2"></span>
+      <span class="hang-lantern l3"></span><span class="hang-lantern l4"></span>
+      <span class="hang-lantern l5"></span>
+    </div>
+    <div class="moon" aria-hidden="true"></div>
+    <h1 class="game-title">Yokai Lantern Duel</h1>
+    <p class="tagline">A moonlit card battle against the trickster of the festival grounds.</p>
+    <div id="title-cards" class="title-cards" aria-hidden="true"></div>
+    <button id="btn-start" class="big-btn" type="button">Start the Duel</button>
+    <div class="howto">
+      <p><strong>How to play:</strong> Each round, pick 1 card from your hand and play it.
+      Fire beats Leaf, Leaf beats Water, Water beats Fire (+2 ATK). Moon is wild.</p>
+      <p>Damage = ATK + advantage − the other card's DEF. Chain the same element to light
+      combo lanterns — at 3, unleash a <strong>Moonburst</strong> for 6 damage.
+      Read the yokai's tell, manage your hand, and drop its 30 HP to zero first!</p>
+      <p class="keys">Keys: <kbd>1</kbd>–<kbd>7</kbd> select · <kbd>Enter</kbd> play ·
+      <kbd>D</kbd> discard &amp; draw · <kbd>Space</kbd> Moonburst · <kbd>R</kbd> restart</p>
+    </div>
+  </section>
+
+  <!-- ======================= BATTLE SCREEN ======================= -->
+  <section id="screen-battle" class="screen hidden">
+    <header class="battle-top">
+      <div class="fighter ai-side">
+        <div class="fighter-head">
+          <span class="fighter-name">Festival Trickster</span>
+          <span id="ai-hp-num" class="hp-num">30 / 30 HP</span>
+        </div>
+        <div class="hp-bar"><div id="ai-hp-fill" class="hp-fill ai"></div></div>
+        <div class="fighter-meta">
+          <span id="ai-deck">Deck 19</span>
+          <span id="ai-status" class="status-tags"></span>
+        </div>
+      </div>
+      <div class="round-box">
+        <div id="round-label" class="round-label">Round 1</div>
+        <div id="score-label" class="score-label">Score 0</div>
+      </div>
+      <div class="fighter player-side">
+        <div class="fighter-head">
+          <span class="fighter-name">You, the Lantern Keeper</span>
+          <span id="player-hp-num" class="hp-num">30 / 30 HP</span>
+        </div>
+        <div class="hp-bar"><div id="player-hp-fill" class="hp-fill player"></div></div>
+        <div class="fighter-meta">
+          <span id="player-deck">Deck 19</span>
+          <span id="player-status" class="status-tags"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="ai-row">
+      <div id="ai-hand" class="ai-hand" aria-label="Opponent hand (face down)"></div>
+      <p id="ai-tell" class="ai-tell"></p>
+    </div>
+
+    <div class="table-center">
+      <div class="reveal-slot">
+        <div class="slot-label">Your card</div>
+        <div id="reveal-player" class="reveal-card empty"></div>
+        <div id="pop-player" class="dmg-pop"></div>
+      </div>
+      <div class="vs-badge" aria-hidden="true">VS</div>
+      <div class="reveal-slot">
+        <div class="slot-label">Trickster's card</div>
+        <div id="reveal-ai" class="reveal-card empty"></div>
+        <div id="pop-ai" class="dmg-pop"></div>
+      </div>
+    </div>
+
+    <p id="battle-log" class="battle-log">Choose a card to play.</p>
+
+    <div class="controls-row">
+      <div class="energy-box">
+        <span class="ctl-label">Energy</span>
+        <span id="energy-lanterns" class="energy-lanterns"></span>
+        <span id="energy-num" class="energy-num">3</span>
+      </div>
+      <div class="combo-box">
+        <span class="ctl-label">Combo</span>
+        <span id="combo-lanterns" class="combo-lanterns"></span>
+        <button id="btn-moonburst" class="moonburst-btn" type="button" disabled>
+          Moonburst! (Space)
+        </button>
+      </div>
+      <div class="action-box">
+        <button id="btn-discard" class="ctl-btn" type="button">Discard &amp; Draw (D)</button>
+        <button id="btn-play" class="ctl-btn primary" type="button">Play Card (Enter)</button>
+      </div>
+    </div>
+
+    <p class="hand-hint">Click a card or press 1–7 to select it. Element cycle: Fire &gt; Leaf &gt; Water &gt; Fire. Moon is wild and feeds your combo.</p>
+    <div id="player-hand" class="player-hand" aria-label="Your hand"></div>
+
+    <div id="moonburst-overlay" class="moonburst-overlay hidden" aria-hidden="true">
+      <div class="burst-ring"></div>
+      <div class="burst-text">MOONBURST!</div>
+      <div class="burst-sub">6 damage to the Trickster</div>
+    </div>
+  </section>
+
+  <!-- ======================= END SCREEN ======================= -->
+  <section id="screen-end" class="screen hidden">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="hang-lantern l1"></span><span class="hang-lantern l2"></span>
+      <span class="hang-lantern l3"></span><span class="hang-lantern l4"></span>
+      <span class="hang-lantern l5"></span>
+    </div>
+    <div class="moon small" aria-hidden="true"></div>
+    <h1 id="end-title" class="end-title">Victory!</h1>
+    <p id="end-sub" class="end-sub">The festival lanterns blaze in your honour.</p>
+    <div id="end-stats" class="end-stats"></div>
+    <button id="btn-restart" class="big-btn" type="button">Play Again (R)</button>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
