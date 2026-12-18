@@ -1,6 +1,6 @@
 // DOM rendering for Yokai Lantern Duel: cards, hands, HP bars, lantern pips and screens.
 // Reads game state, never changes it. Input wiring lives in main.js.
-import { ELEMENTS, EFFECT_TEXT, elementIcon, yokaiArt } from './cards.js';
+import { CARD_POOL, ELEMENTS, EFFECT_TEXT, elementIcon, yokaiArt } from './cards.js';
 import { MAX_HP, MOONBURST_COMBO } from './state.js';
 
 const $ = (id) => document.getElementById(id);
@@ -67,7 +67,7 @@ export function renderBattle(game, handlers) {
 
   const hand = $('player-hand');
   hand.innerHTML = '';
-  const tiltFor = (i, n) => (n <= 1 ? 0 : -3 + (6 * i) / (n - 1));
+  const tiltFor = () => 0;
   game.player.hand.forEach((card, i) => {
     const el = cardElement(card, { tilt: tiltFor(i, game.player.hand.length), keyLabel: i + 1 });
     el.classList.add('deal-in');
@@ -146,12 +146,24 @@ export function renderEnd(game) {
   $('end-stats').innerHTML = stats
     .map(([v, n]) => `<div class="stat-box"><div class="stat-value">${v}</div><div class="stat-name">${n}</div></div>`)
     .join('');
+  renderEndCards();
 }
 
 // Four sample cards fanned on the title screen, one per element.
 export function renderTitleCards(cards) {
   const row = $('title-cards');
   row.innerHTML = '';
-  const tilts = [-4, -1, 1, 4];
-  cards.forEach((card, i) => row.appendChild(cardElement(card, { tilt: tilts[i] || 0 })));
+  cards.forEach((card) => row.appendChild(cardElement(card, { tilt: 0 })));
+}
+
+// One representative card per element, shown on the end screen so it reads as a complete set.
+export function renderEndCards() {
+  const row = $('end-cards');
+  if (!row) return;
+  row.innerHTML = '';
+  const ids = ['ember-fox', 'pond-kappa', 'fern-fox', 'crescent-cat'];
+  ids.forEach((id) => {
+    const card = CARD_POOL.find((c) => c.id === id);
+    if (card) row.appendChild(cardElement(card, { tilt: 0, extraClass: 'mini' }));
+  });
 }
